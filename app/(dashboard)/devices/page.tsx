@@ -122,6 +122,7 @@ export default function DevicesPage() {
               <option value="ESP32-Telemetry">ESP32 Telemetry</option>
               <option value="ESP32-Camera">ESP32 Camera</option>
               <option value="ESP32-Tracker">ESP32 GPS Tracker</option>
+              <option value="ESP32-Audio">ESP32 Audio Recorder</option>
               <option value="ESP32-Gateway">ESP32 Gateway</option>
             </select>
           </div>

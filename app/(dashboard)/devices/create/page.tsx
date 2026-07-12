@@ -49,7 +49,35 @@ export default function CreateDevicePage() {
     setTimeout(() => setCopiedKey(false), 2000);
   };
 
-  const firmwareCodeSnippet = `
+  const firmwareCodeSnippet = createdDevice?.type === "ESP32-Audio" ? `
+/*
+ * ConnectX ESP32 Super Mini - I2S Audio Recording Firmware Example
+ * Mic: INMP441 (WS -> GPIO 5, SCK -> GPIO 6, SD -> GPIO 7)
+ */
+#include <WiFi.h>
+#include <driver/i2s.h>
+#include <HTTPClient.h>
+
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* upload_url = "http://connectx.io/api/media/upload";
+const char* auth_key = "${createdDevice?.apiKey || "cx_live_a1b2c3d4e5f6g7h8"}";
+
+#define I2S_WS 5
+#define I2S_SD 7
+#define I2S_SCK 6
+#define SAMPLE_RATE 16000
+#define RECORD_TIME_SECONDS 5
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) { delay(500); }
+  
+  // See full firmware example in firmware/esp32/audio_recording/audio_recording.ino
+  // for complete WAV headers generation and multi-part HTTP POST streaming buffer.
+}
+  `.trim() : `
 #include <WiFi.h>
 #include <WebSocketsClient.h>
 #include <ArduinoJson.h>
@@ -163,6 +191,7 @@ void setup() {
                 <option value="ESP32-Telemetry">ESP32 Telemetry (DHT22, Soil, Env)</option>
                 <option value="ESP32-Camera">ESP32 Camera Streamer (OV2640 Cam)</option>
                 <option value="ESP32-Tracker">ESP32 GPS Location Asset Tracker</option>
+                <option value="ESP32-Audio">ESP32 Audio Recorder (Super Mini / INMP441)</option>
                 <option value="ESP32-Gateway">ESP32 Multi-bridge Client Gateway</option>
               </select>
             </div>

@@ -6,7 +6,7 @@ export interface Device {
   id: string;
   name: string;
   status: "online" | "offline";
-  type: "ESP32-Telemetry" | "ESP32-Camera" | "ESP32-Tracker" | "ESP32-Gateway";
+  type: "ESP32-Telemetry" | "ESP32-Camera" | "ESP32-Tracker" | "ESP32-Gateway" | "ESP32-Audio";
   apiKey: string;
   battery: number;
   rssi: number;
