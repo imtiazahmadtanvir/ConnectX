@@ -69,7 +69,7 @@ interface NotificationChannels {
   push: boolean;
 }
 
-interface MockDataContextType {
+interface SupabaseDataContextType {
   devices: Device[];
   history: Record<string, SensorHistory[]>;
   logs: DeviceLog[];
@@ -78,7 +78,7 @@ interface MockDataContextType {
   channels: NotificationChannels;
   addDevice: (name: string, type: Device["type"], location: string) => Promise<Device>;
   toggleDeviceStatus: (id: string) => void;
-  updateDeviceThresholds: (id: string, tempMax: number, humidityMin: number) => void;
+  updateDeviceThresholds: (id: string, name: string, location: string) => void;
   clearNotifications: () => void;
   markNotificationRead: (id: string) => void;
   deleteDevice: (id: string) => void;
@@ -86,9 +86,9 @@ interface MockDataContextType {
   updateChannels: (channels: NotificationChannels) => void;
 }
 
-const MockDataContext = createContext<MockDataContextType | undefined>(undefined);
+const SupabaseDataContext = createContext<SupabaseDataContextType | undefined>(undefined);
 
-export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const SupabaseDataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [devices, setDevices] = useState<Device[]>([]);
   const [history, setHistory] = useState<Record<string, SensorHistory[]>>({});
   const [logs, setLogs] = useState<DeviceLog[]>([]);
@@ -107,7 +107,7 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     if (localChannels) setChannels(JSON.parse(localChannels));
   }, []);
 
-  // Fetch functions linked to real JSON DB API endpoints
+  // Fetch functions linked to real database API endpoints
   const fetchDevices = useCallback(async () => {
     try {
       const res = await fetch("/api/devices");
@@ -209,7 +209,8 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     });
 
     if (!res.ok) {
-      throw new Error("Failed to register device");
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || "Failed to register device");
     }
 
     const device = await res.json();
@@ -233,19 +234,19 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   };
 
-  const updateDeviceThresholds = async (id: string, tempMax: number, humidityMin: number) => {
+  const updateDeviceThresholds = async (id: string, name: string, location: string) => {
     try {
       const res = await fetch(`/api/devices/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tempMax, humidityMin }),
+        body: JSON.stringify({ name, location }),
       });
       if (res.ok) {
         const updated = await res.json();
         setDevices((prev) => prev.map((d) => (d.id === id ? updated : d)));
       }
     } catch (err) {
-      console.error("Failed to update thresholds:", err);
+      console.error("Failed to update settings:", err);
     }
   };
 
@@ -289,7 +290,6 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   const addDeviceLog = (deviceId: string, message: string, level: DeviceLog["level"]) => {
-    // Local logs representation (actual logs written by telemetry/upload POST api)
     const localLog: DeviceLog = {
       id: `log-local-${Date.now()}`,
       deviceId,
@@ -306,7 +306,7 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   return (
-    <MockDataContext.Provider
+    <SupabaseDataContext.Provider
       value={{
         devices,
         history,
@@ -314,7 +314,7 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
         media,
         notifications,
         channels,
-        addDevice: addDevice as any, // Cast for matching page signatures
+        addDevice,
         toggleDeviceStatus,
         updateDeviceThresholds,
         clearNotifications,
@@ -325,14 +325,14 @@ export const MockDataProvider: React.FC<{ children: ReactNode }> = ({ children }
       }}
     >
       {children}
-    </MockDataContext.Provider>
+    </SupabaseDataContext.Provider>
   );
 };
 
-export const useMockData = () => {
-  const context = useContext(MockDataContext);
+export const useData = () => {
+  const context = useContext(SupabaseDataContext);
   if (context === undefined) {
-    throw new Error("useMockData must be used within a MockDataProvider");
+    throw new Error("useData must be used within a SupabaseDataProvider");
   }
   return context;
 };

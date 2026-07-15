@@ -96,11 +96,15 @@ export async function POST(request: NextRequest) {
     const { data: inserted, error } = await supabase.from("devices").insert([newDevice]).select();
 
     if (error) {
-      throw error;
+      console.error("Supabase insert error:", error);
+      return NextResponse.json(
+        { error: `Database Error: ${error.message}. (Table 'devices' may not exist. Please run the SQL schema script in your Supabase dashboard).` },
+        { status: 400 }
+      );
     }
 
     // Log the registration
-    await supabase.from("device_logs").insert([
+    const { error: logError } = await supabase.from("device_logs").insert([
       {
         deviceId: id,
         level: "info",
@@ -108,6 +112,10 @@ export async function POST(request: NextRequest) {
         timestamp: new Date().toISOString(),
       },
     ]);
+
+    if (logError) {
+      console.warn("Failed to create registration log on Supabase:", logError.message);
+    }
 
     const result = inserted?.[0] || newDevice;
     const mapped = {
@@ -119,7 +127,7 @@ export async function POST(request: NextRequest) {
     };
 
     return NextResponse.json(mapped, { status: 201 });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error creating device on Supabase:", error);
     return NextResponse.json({ error: "Failed to create device" }, { status: 500 });
   }

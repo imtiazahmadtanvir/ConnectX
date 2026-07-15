@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { MockDataProvider } from "@/providers/mock-data-provider";
+import { SupabaseDataProvider } from "@/providers/supabase-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ConnectX | Real-Time Smart IoT Platform",
-  description: "Connect everything. Monitor anywhere. ConnectX is a modern, scalable, real-time IoT management platform for ESP32 and remote clients.",
+  title: "ConnectX Console",
+  description: "Secure gateway control console for audio recorder nodes",
 };
 
 export default function RootLayout({
@@ -33,11 +33,10 @@ export default function RootLayout({
         className="min-h-full flex flex-col bg-zinc-950 text-zinc-100 font-sans"
         suppressHydrationWarning
       >
-        <MockDataProvider>
+        <SupabaseDataProvider>
           {children}
-        </MockDataProvider>
+        </SupabaseDataProvider>
       </body>
     </html>
   );
 }
-

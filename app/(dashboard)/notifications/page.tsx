@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useMockData, NotificationItem } from "@/providers/mock-data-provider";
+import { useData, NotificationItem } from "@/providers/supabase-provider";
 import {
   Bell,
   Mail,
@@ -13,6 +13,7 @@ import {
   Trash2,
   Info,
   Sliders,
+  CheckCircle,
   Clock
 } from "lucide-react";
 
@@ -20,10 +21,10 @@ export default function NotificationsPage() {
   const {
     notifications,
     channels,
-    updateChannels,
+    markNotificationRead,
     clearNotifications,
-    markNotificationRead
-  } = useMockData();
+    updateChannels,
+  } = useData();
 
   const [activeTab, setActiveTab] = useState<"history" | "rules">("history");
   const [smtpServer, setSmtpServer] = useState("smtp.connectx.io");

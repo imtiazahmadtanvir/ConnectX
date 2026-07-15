@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useMockData, Device, DeviceLog, MediaItem } from "@/providers/mock-data-provider";
+import { useData, Device, DeviceLog, MediaItem } from "@/providers/supabase-provider";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -37,7 +37,8 @@ import {
   Camera,
   Download,
   AlertTriangle,
-  TrendingUp
+  TrendingUp,
+  FolderOpen
 } from "lucide-react";
 
 export default function DeviceDetailPage() {
@@ -52,7 +53,7 @@ export default function DeviceDetailPage() {
     updateDeviceThresholds,
     deleteDevice,
     addDeviceLog
-  } = useMockData();
+  } = useData();
 
   const [activeTab, setActiveTab] = useState<"overview" | "media" | "analytics" | "logs" | "settings">("overview");
   const [deviceName, setDeviceName] = useState("");
@@ -64,7 +65,7 @@ export default function DeviceDetailPage() {
   const [liveStreamActive, setLiveStreamActive] = useState(true);
   const terminalEndRef = useRef<HTMLDivElement>(null);
 
-  const device = devices.find((d) => d.id === deviceId);
+  const device = devices.find((d: Device) => d.id === deviceId);
 
   // Initialize form states
   useEffect(() => {
@@ -82,8 +83,8 @@ export default function DeviceDetailPage() {
 
     // Filter initial logs for this device
     const initialLogs = logs
-      .filter((l) => l.deviceId === device.id)
-      .map((l) => `[${new Date(l.timestamp).toLocaleTimeString()}] [${l.level.toUpperCase()}] ${l.message}`);
+      .filter((l: DeviceLog) => l.deviceId === device.id)
+      .map((l: DeviceLog) => `[${new Date(l.timestamp).toLocaleTimeString()}] [${l.level.toUpperCase()}] ${l.message}`);
 
     setTerminalLogs(initialLogs.reverse());
   }, [device, logs]);
@@ -134,8 +135,8 @@ export default function DeviceDetailPage() {
   }
 
   const chartData = history[device.id] || [];
-  const deviceMedia = media.filter((m) => m.deviceId === device.id);
-  const deviceLogs = logs.filter((l) => l.deviceId === device.id);
+  const deviceMedia = media.filter((m: MediaItem) => m.deviceId === device.id);
+  const deviceLogs = logs.filter((l: DeviceLog) => l.deviceId === device.id);
 
   const handleToggle = () => {
     toggleDeviceStatus(device.id);
@@ -143,8 +144,8 @@ export default function DeviceDetailPage() {
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    updateDeviceThresholds(device.id, tempMax, humidityMin);
-    alert("Threshold rules and settings updated successfully.");
+    updateDeviceThresholds(device.id, deviceName, deviceLocation);
+    alert("Device settings updated successfully.");
   };
 
   const handleDelete = () => {
@@ -213,7 +214,6 @@ export default function DeviceDetailPage() {
         {[
           { id: "overview", label: "Overview & Live Telemetry", icon: Activity },
           { id: "media", label: "Media Library", icon: ImageIcon },
-          { id: "analytics", label: "Historical Trends", icon: TrendingUp },
           { id: "logs", label: "Console Terminal", icon: TerminalIcon },
           { id: "settings", label: "Config & Rules", icon: SettingsIcon },
         ].map((t) => {
@@ -243,45 +243,7 @@ export default function DeviceDetailPage() {
       {activeTab === "overview" && (
         <div className="space-y-6 animate-fadeIn">
           {/* Health stats widgets */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-
-            {/* Temp Gauge */}
-            <div className="glass-panel border-zinc-800 rounded-xl p-5 space-y-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-500">Sensor Temperature</span>
-              <div className="flex justify-between items-baseline">
-                <span className="text-2xl font-black text-teal-400">
-                  {device.status === "online" ? `${device.temp.toFixed(1)}°C` : "N/A"}
-                </span>
-                <span className="text-[10px] text-zinc-500">Max limit: {device.thresholds.tempMax}°C</span>
-              </div>
-              {device.status === "online" && (
-                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-teal-400 h-1.5 transition-all duration-500"
-                    style={{ width: `${Math.min(100, (device.temp / 50) * 100)}%` }}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Humidity Gauge */}
-            <div className="glass-panel border-zinc-800 rounded-xl p-5 space-y-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-500">Relative Humidity</span>
-              <div className="flex justify-between items-baseline">
-                <span className="text-2xl font-black text-indigo-400">
-                  {device.status === "online" ? `${device.humidity.toFixed(0)}%` : "N/A"}
-                </span>
-                <span className="text-[10px] text-zinc-500">Min limit: {device.thresholds.humidityMin}%</span>
-              </div>
-              {device.status === "online" && (
-                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-indigo-500 h-1.5 transition-all duration-500"
-                    style={{ width: `${device.humidity}%` }}
-                  />
-                </div>
-              )}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             {/* Network Strength */}
             <div className="glass-panel border-zinc-800 rounded-xl p-5 space-y-2">
@@ -297,7 +259,7 @@ export default function DeviceDetailPage() {
               {device.status === "online" && (
                 <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-emerald-400 h-1.5 transition-all duration-500"
+                    className="bg-teal-400 h-1.5 transition-all duration-500"
                     style={{ width: `${Math.max(10, 100 + device.rssi)}%` }}
                   />
                 </div>
@@ -364,32 +326,47 @@ export default function DeviceDetailPage() {
               </div>
             </div>
 
-            {/* Active Telemetry sparklines */}
+            {/* Recent Voice Ingestions Summary */}
             <div className="lg:col-span-8 glass-panel border-zinc-800 rounded-xl p-6 flex flex-col justify-between">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Environmental Feeds</h3>
-                {device.status === "online" && (
-                  <span className="inline-flex h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
-                )}
-              </div>
-
-              <div className="h-60 w-full text-xs">
-                {chartData.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-zinc-600 italic">
-                    Waiting for telemetry data...
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <div className="flex items-center gap-2">
+                    <Music className="h-4.5 w-4.5 text-teal-400" />
+                    <h3 className="text-sm font-bold text-white uppercase tracking-wider">Recent Audio Clips</h3>
                   </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" />
-                      <XAxis dataKey="timestamp" stroke="#52525b" />
-                      <YAxis stroke="#52525b" />
-                      <Tooltip contentStyle={{ backgroundColor: "#09090b", borderColor: "#27272a" }} />
-                      <Area type="monotone" dataKey="temp" name="Temperature (°C)" stroke="#14b8a6" fill="rgba(20, 184, 166, 0.1)" strokeWidth={2} />
-                      <Area type="monotone" dataKey="humidity" name="Humidity (%)" stroke="#6366f1" fill="rgba(99, 102, 241, 0.1)" strokeWidth={2} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                )}
+                  {device.status === "online" && (
+                    <span className="inline-flex h-2 w-2 rounded-full bg-teal-400 animate-pulse" />
+                  )}
+                </div>
+
+                <div className="space-y-3.5 max-h-[220px] overflow-y-auto pr-1">
+                  {deviceMedia.slice(0, 3).map((m: MediaItem) => (
+                    <div
+                      key={m.id}
+                      className="border border-zinc-900 bg-zinc-950/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-zinc-850 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-zinc-900/80 text-teal-450 shrink-0">
+                          <Music className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-white truncate max-w-[200px]">{m.title}</p>
+                          <p className="text-[9px] text-zinc-550 font-mono mt-0.5">
+                            {new Date(m.timestamp).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                      <audio src={m.url} controls className="w-full sm:w-56 h-8 accent-teal-500 rounded-lg scale-90 origin-right" />
+                    </div>
+                  ))}
+
+                  {deviceMedia.length === 0 && (
+                    <div className="py-16 text-center text-xs text-zinc-650 italic flex flex-col items-center justify-center gap-1.5">
+                      <FolderOpen className="h-6 w-6 text-zinc-800" />
+                      <span>No recordings captured yet. Connect your device and start streaming.</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -482,7 +459,7 @@ export default function DeviceDetailPage() {
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Voice Recordings</h3>
 
                 <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1">
-                  {deviceMedia.map((m) => (
+                  {deviceMedia.map((m: MediaItem) => (
                     <div
                       key={m.id}
                       className="border border-zinc-900 bg-zinc-950/60 rounded-xl p-3 flex flex-col gap-2 hover:border-zinc-850 transition-colors"
@@ -514,48 +491,7 @@ export default function DeviceDetailPage() {
         </div>
       )}
 
-      {/* 3. Analytics Tab */}
-      {activeTab === "analytics" && (
-        <div className="space-y-6 animate-fadeIn">
-          {/* Main historical curves */}
-          <div className="glass-panel border-zinc-800 rounded-xl p-6">
-            <div className="flex justify-between items-center mb-6">
-              <div className="space-y-1">
-                <h3 className="text-base font-bold text-white">Historical Data Trends</h3>
-                <p className="text-xs text-zinc-500">Evaluate sensor curves across previous epochs.</p>
-              </div>
 
-              <div className="flex gap-2">
-                <select className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs text-white focus:outline-none">
-                  <option value="24h">Previous 24 Hours</option>
-                  <option value="7d">Previous 7 Days</option>
-                  <option value="30d">Previous 30 Days</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="h-80 w-full text-xs">
-              {chartData.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-zinc-600 italic">
-                  No records to display.
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" />
-                    <XAxis dataKey="timestamp" stroke="#52525b" />
-                    <YAxis stroke="#52525b" />
-                    <Tooltip contentStyle={{ backgroundColor: "#09090b", borderColor: "#27272a" }} />
-                    <Line type="monotone" dataKey="temp" name="Temp (°C)" stroke="#14b8a6" strokeWidth={2.5} dot={false} />
-                    <Line type="monotone" dataKey="humidity" name="Humidity (%)" stroke="#6366f1" strokeWidth={2.5} dot={false} />
-                    <Line type="monotone" dataKey="rssi" name="RSSI signal (dBm)" stroke="#db2777" strokeWidth={1.5} dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* 4. Console Logs Tab */}
       {activeTab === "logs" && (
@@ -698,47 +634,13 @@ export default function DeviceDetailPage() {
                 </div>
               </div>
 
-              {/* Alert thresholds config */}
-              <div className="space-y-4 border-t border-zinc-900 pt-4 mt-6">
-                <div className="flex items-center gap-2">
-                  <Bell className="h-4.5 w-4.5 text-teal-400" />
-                  <h4 className="text-sm font-bold text-white uppercase tracking-wider">Smart Trigger Settings</h4>
-                </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Temp Max */}
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Max Temperature Limit (°C)</label>
-                    <input
-                      type="number"
-                      value={tempMax}
-                      onChange={(e) => setTempMax(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-805 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-teal-500 focus:outline-none"
-                      min={0}
-                      max={100}
-                    />
-                  </div>
-
-                  {/* Humidity Min */}
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Min Humidity Limit (%)</label>
-                    <input
-                      type="number"
-                      value={humidityMin}
-                      onChange={(e) => setHumidityMin(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-805 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-teal-500 focus:outline-none"
-                      min={0}
-                      max={100}
-                    />
-                  </div>
-                </div>
-              </div>
 
               <button
                 type="submit"
                 className="w-full rounded-lg bg-teal-500 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-teal-400 transition-colors mt-6 shadow"
               >
-                Apply Threshold Rules
+                Save Device Settings
               </button>
             </form>
           </div>

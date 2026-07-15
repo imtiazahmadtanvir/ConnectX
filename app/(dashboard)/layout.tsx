@@ -3,7 +3,7 @@
 import React, { ReactNode, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useMockData } from "@/providers/mock-data-provider";
+import { useData } from "@/providers/supabase-provider";
 import {
   Activity,
   LayoutDashboard,
@@ -21,7 +21,7 @@ import {
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { devices, notifications, markNotificationRead, clearNotifications } = useMockData();
+  const { devices, notifications, markNotificationRead, clearNotifications } = useData();
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

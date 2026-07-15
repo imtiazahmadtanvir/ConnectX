@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useMockData, Device } from "@/providers/mock-data-provider";
+import { useData, Device } from "@/providers/supabase-provider";
 import { 
   Plus, 
   Cpu, 
@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 export default function DevicesPage() {
-  const { devices, toggleDeviceStatus, deleteDevice } = useMockData();
+  const { devices, toggleDeviceStatus, deleteDevice } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "online" | "offline">("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");

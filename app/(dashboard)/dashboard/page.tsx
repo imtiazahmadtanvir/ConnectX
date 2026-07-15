@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { useMockData } from "@/providers/mock-data-provider";
+import { useData } from "@/providers/supabase-provider";
 import {
   Cpu,
   Wifi,
@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 export default function DashboardPage() {
-  const { devices, media, notifications } = useMockData();
+  const { devices, media, notifications } = useData();
 
   const totalDevices = devices.length;
   const onlineDevices = devices.filter((d) => d.status === "online");

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMockData, Device } from "@/providers/mock-data-provider";
+import { useData, Device } from "@/providers/supabase-provider";
 import {
   ArrowLeft,
   Cpu,
@@ -18,7 +18,7 @@ import {
 
 export default function CreateDevicePage() {
   const router = useRouter();
-  const { addDevice } = useMockData();
+  const { addDevice } = useData();
 
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
@@ -38,9 +38,9 @@ export default function CreateDevicePage() {
       const newDev = await addDevice(name, type, location);
       setCreatedDevice(newDev);
       setStep(2);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to create device:", err);
-      alert("Failed to create device. Please check database connection and try again.");
+      alert(`Failed to create device: ${err.message || "Please check database connection and try again."}`);
     } finally {
       setIsLoading(false);
     }
