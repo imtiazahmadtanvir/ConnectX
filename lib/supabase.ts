@@ -7,11 +7,14 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabase = createClient(supabaseUrl!, supabaseKey!);
 
-// Background cleanup of obsolete Prisma files to prevent import crashes
+// Background cleanup of obsolete Prisma and JSON DB files
 try {
   const prismaClientFile = path.join(process.cwd(), "lib", "prisma.ts");
   const prismaSchemaFile = path.join(process.cwd(), "prisma", "schema.prisma");
   const prismaDir = path.join(process.cwd(), "prisma");
+  
+  const jsonDbFile = path.join(process.cwd(), "lib", "db.ts");
+  const jsonDbDataDir = path.join(process.cwd(), "data");
 
   if (fs.existsSync(prismaClientFile)) {
     fs.unlinkSync(prismaClientFile);
@@ -21,9 +24,23 @@ try {
     fs.unlinkSync(prismaSchemaFile);
     console.log(`[Supabase Init] Cleaned up obsolete Prisma schema: ${prismaSchemaFile}`);
   }
-  if (fs.existsSync(prismaDir) && fs.readdirSync(prismaDir).length === 0) {
+  if (fs.existsSync(prismaDir)) {
+    // Delete any remaining files inside prisma if any exist, then rmdir
+    const files = fs.readdirSync(prismaDir);
+    files.forEach(f => fs.unlinkSync(path.join(prismaDir, f)));
     fs.rmdirSync(prismaDir);
-    console.log(`[Supabase Init] Cleaned up empty prisma folder: ${prismaDir}`);
+    console.log(`[Supabase Init] Cleaned up prisma folder: ${prismaDir}`);
+  }
+
+  if (fs.existsSync(jsonDbFile)) {
+    fs.unlinkSync(jsonDbFile);
+    console.log(`[Supabase Init] Cleaned up obsolete JSON DB helper: ${jsonDbFile}`);
+  }
+  if (fs.existsSync(jsonDbDataDir)) {
+    const files = fs.readdirSync(jsonDbDataDir);
+    files.forEach(f => fs.unlinkSync(path.join(jsonDbDataDir, f)));
+    fs.rmdirSync(jsonDbDataDir);
+    console.log(`[Supabase Init] Cleaned up obsolete database folder: ${jsonDbDataDir}`);
   }
 } catch (err) {
   // Ignore filesystem race conditions during hot reload compiles
