@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -29,12 +29,27 @@ export default function LoginPage() {
 
     setIsLoading(true);
 
-    // Simulate login
-    setTimeout(() => {
+    try {
+      const { createClient } = await import("@/utils/supabase/client");
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (signInError) {
+        setError(signInError.message);
+      } else {
+        // Create session token for compatibility and reroute
+        localStorage.setItem("cx_session", JSON.stringify({ email, isLoggedIn: true }));
+        router.push("/dashboard");
+      }
+    } catch (err: any) {
+      console.error("Auth login exception:", err);
+      setError("Failed to connect to authentication server.");
+    } finally {
       setIsLoading(false);
-      localStorage.setItem("cx_session", JSON.stringify({ email, isLoggedIn: true }));
-      router.push("/dashboard");
-    }, 1200);
+    }
   };
 
   return (

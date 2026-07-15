@@ -4,35 +4,35 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMockData, Device, DeviceLog, MediaItem } from "@/providers/mock-data-provider";
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
   Tooltip,
   CartesianGrid,
   LineChart,
   Line
 } from "recharts";
-import { 
-  ArrowLeft, 
-  Cpu, 
-  Activity, 
-  Wifi, 
-  Battery, 
-  Image as ImageIcon, 
-  Video, 
-  Music, 
-  Settings as SettingsIcon, 
-  Terminal as TerminalIcon, 
-  Trash2, 
-  Power, 
-  MapPin, 
-  RefreshCw, 
-  Play, 
-  Pause, 
-  Bell, 
+import {
+  ArrowLeft,
+  Cpu,
+  Activity,
+  Wifi,
+  Battery,
+  Image as ImageIcon,
+  Video,
+  Music,
+  Settings as SettingsIcon,
+  Terminal as TerminalIcon,
+  Trash2,
+  Power,
+  MapPin,
+  RefreshCw,
+  Play,
+  Pause,
+  Bell,
   ShieldAlert,
   Camera,
   Download,
@@ -43,13 +43,13 @@ import {
 export default function DeviceDetailPage() {
   const router = useRouter();
   const { deviceId } = useParams<{ deviceId: string }>();
-  const { 
-    devices, 
-    history, 
-    logs, 
-    media, 
-    toggleDeviceStatus, 
-    updateDeviceThresholds, 
+  const {
+    devices,
+    history,
+    logs,
+    media,
+    toggleDeviceStatus,
+    updateDeviceThresholds,
     deleteDevice,
     addDeviceLog
   } = useMockData();
@@ -79,12 +79,12 @@ export default function DeviceDetailPage() {
   // Handle active logs inside the terminal console tab
   useEffect(() => {
     if (!device) return;
-    
+
     // Filter initial logs for this device
     const initialLogs = logs
       .filter((l) => l.deviceId === device.id)
       .map((l) => `[${new Date(l.timestamp).toLocaleTimeString()}] [${l.level.toUpperCase()}] ${l.message}`);
-    
+
     setTerminalLogs(initialLogs.reverse());
   }, [device, logs]);
 
@@ -158,7 +158,7 @@ export default function DeviceDetailPage() {
     if (device.status === "offline") return;
     setIsCapturing(true);
     addDeviceLog(device.id, "Client triggered remote frame capture sequence.", "info");
-    
+
     setTimeout(() => {
       setIsCapturing(false);
       // Adds a new photo inside the global state via mock context
@@ -171,7 +171,7 @@ export default function DeviceDetailPage() {
       {/* Breadcrumb Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-900 pb-6">
         <div className="flex items-center gap-3">
-          <Link 
+          <Link
             href="/devices"
             className="p-2 border border-zinc-800 bg-zinc-900/60 rounded-lg text-zinc-400 hover:text-white transition-colors"
           >
@@ -182,11 +182,10 @@ export default function DeviceDetailPage() {
               <span className="text-xs uppercase font-bold tracking-wider text-zinc-500">
                 {device.type.replace("ESP32-", "ESP32 ")}
               </span>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[10px] font-semibold ${
-                device.status === "online" 
-                  ? "bg-teal-950 text-teal-400 border border-teal-500/10" 
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[10px] font-semibold ${device.status === "online"
+                  ? "bg-teal-950 text-teal-400 border border-teal-500/10"
                   : "bg-zinc-900 text-zinc-500 border border-zinc-850"
-              }`}>
+                }`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${device.status === "online" ? "bg-teal-400 animate-pulse" : "bg-zinc-600"}`} />
                 {device.status}
               </span>
@@ -198,11 +197,10 @@ export default function DeviceDetailPage() {
         <div className="flex items-center gap-2.5">
           <button
             onClick={handleToggle}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-sm font-semibold transition-colors ${
-              device.status === "online" 
-                ? "border-rose-500/20 bg-rose-950/10 text-rose-400 hover:bg-rose-950/20" 
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-sm font-semibold transition-colors ${device.status === "online"
+                ? "border-rose-500/20 bg-rose-950/10 text-rose-400 hover:bg-rose-950/20"
                 : "border-teal-500/20 bg-teal-950/10 text-teal-400 hover:bg-teal-950/20"
-            }`}
+              }`}
           >
             <Power className="h-4 w-4" />
             <span>{device.status === "online" ? "Disconnect" : "Connect Simulator"}</span>
@@ -224,11 +222,10 @@ export default function DeviceDetailPage() {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id as any)}
-              className={`flex items-center gap-2 pb-3 relative whitespace-nowrap focus:outline-none transition-colors ${
-                activeTab === t.id 
-                  ? "text-teal-400 font-bold" 
+              className={`flex items-center gap-2 pb-3 relative whitespace-nowrap focus:outline-none transition-colors ${activeTab === t.id
+                  ? "text-teal-400 font-bold"
                   : "text-zinc-400 hover:text-white"
-              }`}
+                }`}
             >
               <Icon className="h-4.5 w-4.5" />
               <span>{t.label}</span>
@@ -241,13 +238,13 @@ export default function DeviceDetailPage() {
       </div>
 
       {/* TABS VIEWPORTS */}
-      
+
       {/* 1. Overview Tab */}
       {activeTab === "overview" && (
         <div className="space-y-6 animate-fadeIn">
           {/* Health stats widgets */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            
+
             {/* Temp Gauge */}
             <div className="glass-panel border-zinc-800 rounded-xl p-5 space-y-2">
               <span className="text-[10px] uppercase font-bold tracking-wider text-zinc-500">Sensor Temperature</span>
@@ -259,8 +256,8 @@ export default function DeviceDetailPage() {
               </div>
               {device.status === "online" && (
                 <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                  <div 
-                    className="bg-teal-400 h-1.5 transition-all duration-500" 
+                  <div
+                    className="bg-teal-400 h-1.5 transition-all duration-500"
                     style={{ width: `${Math.min(100, (device.temp / 50) * 100)}%` }}
                   />
                 </div>
@@ -278,8 +275,8 @@ export default function DeviceDetailPage() {
               </div>
               {device.status === "online" && (
                 <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                  <div 
-                    className="bg-indigo-500 h-1.5 transition-all duration-500" 
+                  <div
+                    className="bg-indigo-500 h-1.5 transition-all duration-500"
                     style={{ width: `${device.humidity}%` }}
                   />
                 </div>
@@ -299,8 +296,8 @@ export default function DeviceDetailPage() {
               </div>
               {device.status === "online" && (
                 <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                  <div 
-                    className="bg-emerald-400 h-1.5 transition-all duration-500" 
+                  <div
+                    className="bg-emerald-400 h-1.5 transition-all duration-500"
                     style={{ width: `${Math.max(10, 100 + device.rssi)}%` }}
                   />
                 </div>
@@ -318,7 +315,7 @@ export default function DeviceDetailPage() {
               </div>
               {device.status === "online" && (
                 <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                  <div 
+                  <div
                     className={`h-1.5 transition-all duration-500 ${device.battery < 20 ? "bg-rose-500 animate-pulse" : "bg-emerald-400"}`}
                     style={{ width: `${device.battery}%` }}
                   />
@@ -330,11 +327,11 @@ export default function DeviceDetailPage() {
 
           {/* Details & Live Feeds Row */}
           <div className="grid lg:grid-cols-12 gap-8 items-stretch">
-            
+
             {/* System Info Profile */}
             <div className="lg:col-span-4 glass-panel border-zinc-800 rounded-xl p-6 space-y-4">
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">Device Hardware Profile</h3>
-              
+
               <div className="space-y-3 text-xs">
                 <div className="flex justify-between border-b border-zinc-900 pb-2.5">
                   <span className="text-zinc-500">Model Name</span>
@@ -405,7 +402,7 @@ export default function DeviceDetailPage() {
         <div className="space-y-6 animate-fadeIn">
           {/* Live Video Camera feeds container */}
           <div className="grid md:grid-cols-12 gap-8 items-stretch">
-            
+
             {/* Mock Live camera stream display */}
             <div className="md:col-span-7 glass-panel border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
               <div>
@@ -437,13 +434,13 @@ export default function DeviceDetailPage() {
                     <>
                       {/* Video capture dummy animation */}
                       <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80')] bg-cover bg-center filter brightness-[0.7] opacity-80" />
-                      
+
                       {/* Interactive CSS overlay lines */}
                       <div className="absolute inset-0 border border-teal-500/10 pointer-events-none" />
                       <div className="absolute top-4 left-4 font-mono text-[10px] text-zinc-400 bg-black/60 px-2 py-1 rounded">
                         CH_01 | FPS: 24 | AUTO
                       </div>
-                      
+
                       {/* Reticle grid */}
                       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 border border-dashed border-white/20 rounded-full" />
                     </>
@@ -482,37 +479,31 @@ export default function DeviceDetailPage() {
             {/* Snapshot Captures list */}
             <div className="md:col-span-5 glass-panel border-zinc-800 rounded-xl p-5 flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Captured Snapshots</h3>
-                
-                <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Voice Recordings</h3>
+
+                <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1">
                   {deviceMedia.map((m) => (
-                    <div 
+                    <div
                       key={m.id}
-                      className="group border border-zinc-900 bg-zinc-950 rounded-lg p-1.5 overflow-hidden relative cursor-pointer"
+                      className="border border-zinc-900 bg-zinc-950/60 rounded-xl p-3 flex flex-col gap-2 hover:border-zinc-850 transition-colors"
                     >
-                      {m.type === "image" ? (
-                        <div className="aspect-video bg-zinc-900 rounded overflow-hidden relative">
-                          <img src={m.url} alt={m.title} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-200" />
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <p className="text-xs font-bold text-white truncate max-w-[200px]">{m.title}</p>
+                          <p className="text-[9px] text-zinc-550 font-mono mt-0.5">
+                            {new Date(m.timestamp).toLocaleString()}
+                          </p>
                         </div>
-                      ) : (
-                        <div className="aspect-video bg-zinc-900 rounded flex flex-col items-center justify-center border border-zinc-850">
-                          {m.type === "audio" ? <Music className="h-5 w-5 text-indigo-400" /> : <Video className="h-5 w-5 text-pink-400" />}
-                          <span className="text-[9px] text-zinc-500 mt-1 font-bold">Audio Clip</span>
-                        </div>
-                      )}
-                      
-                      <div className="mt-1.5">
-                        <p className="text-[10px] font-bold text-white truncate">{m.title}</p>
-                        <p className="text-[8px] text-zinc-500 font-mono mt-0.5">
-                          {new Date(m.timestamp).toLocaleDateString()}
-                        </p>
+                        <Music className="h-4.5 w-4.5 text-indigo-400 shrink-0" />
                       </div>
+                      
+                      <audio src={m.url} controls className="w-full h-8 mt-1 accent-teal-500 rounded-lg" />
                     </div>
                   ))}
 
                   {deviceMedia.length === 0 && (
-                    <div className="col-span-full py-16 text-center text-xs text-zinc-650 italic">
-                      No captures recorded.
+                    <div className="py-16 text-center text-xs text-zinc-650 italic">
+                      No recordings captured yet. Connect your device to upload.
                     </div>
                   )}
                 </div>
@@ -588,33 +579,33 @@ export default function DeviceDetailPage() {
               {/* Console log list output */}
               <div className="bg-black/80 rounded-lg border border-zinc-900 p-4 font-mono text-[10px] text-zinc-300 space-y-2 overflow-y-auto max-h-[350px] min-h-[300px]">
                 {terminalLogs.map((logStr, idx) => (
-                  <div 
-                    key={idx} 
+                  <div
+                    key={idx}
                     className={
-                      logStr.includes("ERROR") 
-                        ? "text-rose-400" 
-                        : logStr.includes("WARN") 
-                          ? "text-amber-400" 
+                      logStr.includes("ERROR")
+                        ? "text-rose-400"
+                        : logStr.includes("WARN")
+                          ? "text-amber-400"
                           : "text-zinc-300"
                     }
                   >
                     {logStr}
                   </div>
                 ))}
-                
+
                 {terminalLogs.length === 0 && (
                   <div className="text-zinc-600 italic h-full flex items-center justify-center py-20">
                     No active WebSocket log traces found.
                   </div>
                 )}
-                
+
                 <div ref={terminalEndRef} />
               </div>
             </div>
 
             <div className="flex justify-between items-center text-xs text-zinc-500 pt-4 border-t border-zinc-900 mt-4">
               <span>Lines stored: {terminalLogs.length} / 80 limit</span>
-              <button 
+              <button
                 onClick={() => setTerminalLogs([])}
                 className="text-teal-400 hover:underline hover:text-teal-300 font-semibold"
               >
@@ -634,7 +625,7 @@ export default function DeviceDetailPage() {
                 <span className="text-white font-bold">{device.status === "online" ? `${device.cpuUsage}%` : "0%"}</span>
               </div>
               <div className="w-full bg-zinc-900 rounded-full h-2 overflow-hidden">
-                <div 
+                <div
                   className="bg-teal-400 h-2 transition-all duration-300"
                   style={{ width: device.status === "online" ? `${device.cpuUsage}%` : "0%" }}
                 />
@@ -649,7 +640,7 @@ export default function DeviceDetailPage() {
                 <span className="text-white font-bold">{device.status === "online" ? `${device.ramUsage}%` : "0%"}</span>
               </div>
               <div className="w-full bg-zinc-900 rounded-full h-2 overflow-hidden">
-                <div 
+                <div
                   className="bg-indigo-500 h-2 transition-all duration-300"
                   style={{ width: device.status === "online" ? `${device.ramUsage}%` : "0%" }}
                 />
@@ -675,7 +666,7 @@ export default function DeviceDetailPage() {
       {/* 5. Settings & Rules Tab */}
       {activeTab === "settings" && (
         <div className="grid md:grid-cols-12 gap-8 items-stretch animate-fadeIn">
-          
+
           {/* Rules Form */}
           <div className="md:col-span-7 glass-panel border-zinc-800 rounded-xl p-6">
             <h3 className="text-base font-bold text-white mb-6">Device Specifications & Thresholds</h3>
@@ -756,7 +747,7 @@ export default function DeviceDetailPage() {
           <div className="md:col-span-5 glass-panel border-zinc-800 rounded-xl p-6 flex flex-col justify-between">
             <div className="space-y-4">
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">Device Authorization Credentials</h3>
-              
+
               <div className="space-y-1.5">
                 <span className="text-[10px] text-zinc-500 uppercase font-semibold">Active API Key</span>
                 <pre className="rounded border border-zinc-900 bg-zinc-950 p-2.5 text-[10px] font-mono text-zinc-400 overflow-x-auto select-all">

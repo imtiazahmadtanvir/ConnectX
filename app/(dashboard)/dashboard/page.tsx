@@ -3,22 +3,22 @@
 import React from "react";
 import Link from "next/link";
 import { useMockData, Device } from "@/providers/mock-data-provider";
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
   Tooltip,
-  CartesianGrid 
+  CartesianGrid
 } from "recharts";
-import { 
-  Cpu, 
-  Wifi, 
-  Battery, 
-  AlertTriangle, 
-  FolderOpen, 
-  Plus, 
+import {
+  Cpu,
+  Wifi,
+  Battery,
+  AlertTriangle,
+  FolderOpen,
+  Plus,
   ArrowRight,
   TrendingUp,
   MapPin,
@@ -63,7 +63,7 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-black text-white tracking-tight">IoT Command Center</h1>
           <p className="text-zinc-400 text-sm">Real-time status overview of registered edge nodes.</p>
         </div>
-        <Link 
+        <Link
           href="/devices/create"
           className="flex items-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-teal-400 transition-colors shadow-lg shadow-teal-500/10"
         >
@@ -74,7 +74,7 @@ export default function DashboardPage() {
 
       {/* Stats Counter Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        
+
         {/* Metric 1 */}
         <div className="glass-panel rounded-xl p-5 border border-zinc-800 flex items-center justify-between">
           <div className="space-y-1">
@@ -132,7 +132,7 @@ export default function DashboardPage() {
 
       {/* Main Graph & Tracker Maps Row */}
       <div className="grid lg:grid-cols-12 gap-8 items-stretch">
-        
+
         {/* Real-time Telemetry Live Chart */}
         <div className="lg:col-span-8 glass-panel rounded-xl p-6 border border-zinc-800 flex flex-col justify-between">
           <div>
@@ -143,7 +143,7 @@ export default function DashboardPage() {
                   <h3 className="text-base font-bold text-white">Live Telemetry Analysis</h3>
                 </div>
                 <p className="text-xs text-zinc-500">
-                  {primaryTelemetryDevice 
+                  {primaryTelemetryDevice
                     ? `Displaying online feed for ${primaryTelemetryDevice.name} (${primaryTelemetryDevice.location})`
                     : "No active telemetry devices available"}
                 </p>
@@ -178,31 +178,31 @@ export default function DashboardPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#1f1f23" />
                     <XAxis dataKey="timestamp" stroke="#52525b" />
                     <YAxis stroke="#52525b" domain={["auto", "auto"]} />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: "#09090b", 
-                        borderColor: "#27272a", 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#09090b",
+                        borderColor: "#27272a",
                         borderRadius: "8px",
-                        color: "#fafafa" 
-                      }} 
+                        color: "#fafafa"
+                      }}
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="temp" 
-                      name="Temp (°C)" 
-                      stroke="#14b8a6" 
+                    <Area
+                      type="monotone"
+                      dataKey="temp"
+                      name="Temp (°C)"
+                      stroke="#14b8a6"
                       strokeWidth={2}
-                      fillOpacity={1} 
-                      fill="url(#colorTemp)" 
+                      fillOpacity={1}
+                      fill="url(#colorTemp)"
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="humidity" 
-                      name="Humidity (%)" 
-                      stroke="#6366f1" 
+                    <Area
+                      type="monotone"
+                      dataKey="humidity"
+                      name="Humidity (%)"
+                      stroke="#6366f1"
                       strokeWidth={2}
-                      fillOpacity={1} 
-                      fill="url(#colorHum)" 
+                      fillOpacity={1}
+                      fill="url(#colorHum)"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -224,19 +224,19 @@ export default function DashboardPage() {
 
             {/* Simulated map layout grid */}
             <div className="flex-1 bg-zinc-950 border border-zinc-900 rounded-lg overflow-hidden relative min-h-[200px] flex items-center justify-center">
-              
+
               {/* Radar Sweeps */}
               <div className="absolute w-48 h-48 rounded-full border border-teal-500/10 flex items-center justify-center">
                 <div className="absolute w-32 h-32 rounded-full border border-teal-500/5 flex items-center justify-center">
                   <div className="absolute w-16 h-16 rounded-full border border-teal-500/5" />
                 </div>
               </div>
-              
+
               {/* Radar line sweep */}
               <div className="absolute inset-0 bg-gradient-to-tr from-teal-500/0 via-teal-500/5 to-teal-500/0 rotate-45 transform origin-center animate-spin" style={{ animationDuration: "6s" }} />
 
               {/* Grid background */}
-              <div 
+              <div
                 className="absolute inset-0 opacity-10 pointer-events-none"
                 style={{
                   backgroundImage: "radial-gradient(#14b8a6 1px, transparent 0)",
@@ -250,10 +250,10 @@ export default function DashboardPage() {
                 // Generate a stable relative position on the radar screen
                 const top = 30 + (idx * 20) % 50;
                 const left = 25 + (idx * 15) % 60;
-                
+
                 return (
-                  <div 
-                    key={dev.id} 
+                  <div
+                    key={dev.id}
                     className="absolute group cursor-pointer"
                     style={{ top: `${top}%`, left: `${left}%` }}
                   >
@@ -261,7 +261,7 @@ export default function DashboardPage() {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
                       <span className="relative inline-flex rounded-full h-3 w-3 bg-teal-500 border border-zinc-950" />
                     </span>
-                    
+
                     {/* Tooltip */}
                     <div className="absolute left-1/2 -translate-x-1/2 bottom-5 w-40 glass-panel border border-zinc-800 rounded p-1.5 shadow-md text-[10px] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-50">
                       <p className="font-bold text-white truncate">{dev.name}</p>
@@ -288,13 +288,13 @@ export default function DashboardPage() {
 
       {/* Connected Devices Table & Alert Stream Grid */}
       <div className="grid lg:grid-cols-12 gap-8 items-stretch">
-        
+
         {/* Devices Summary */}
         <div className="lg:col-span-8 glass-panel rounded-xl p-6 border border-zinc-800">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-base font-bold text-white">Active Device Fleet</h3>
-            <Link 
-              href="/devices" 
+            <Link
+              href="/devices"
               className="text-xs text-teal-400 hover:text-teal-300 font-semibold flex items-center gap-1"
             >
               Manage Fleet <ArrowRight className="h-3.5 w-3.5" />
@@ -324,11 +324,10 @@ export default function DashboardPage() {
                     </td>
                     <td>{dev.location}</td>
                     <td>
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        dev.status === "online" 
-                          ? "bg-teal-950 text-teal-400 border border-teal-500/10" 
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${dev.status === "online"
+                          ? "bg-teal-950 text-teal-400 border border-teal-500/10"
                           : "bg-zinc-900 text-zinc-500 border border-zinc-800"
-                      }`}>
+                        }`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${dev.status === "online" ? "bg-teal-400 animate-pulse" : "bg-zinc-600"}`} />
                         {dev.status}
                       </span>
@@ -366,16 +365,15 @@ export default function DashboardPage() {
         <div className="lg:col-span-4 glass-panel rounded-xl p-6 border border-zinc-800 flex flex-col justify-between">
           <div className="space-y-4">
             <h3 className="text-base font-bold text-white">Recent Security Alerts</h3>
-            
+
             <div className="space-y-3">
               {notifications.slice(0, 4).map((notif) => (
-                <div 
+                <div
                   key={notif.id}
-                  className={`p-3 rounded-lg border text-xs relative ${
-                    notif.read 
-                      ? "bg-zinc-900/10 border-zinc-900 text-zinc-500" 
+                  className={`p-3 rounded-lg border text-xs relative ${notif.read
+                      ? "bg-zinc-900/10 border-zinc-900 text-zinc-500"
                       : "bg-rose-500/5 border-rose-500/20 text-zinc-300"
-                  }`}
+                    }`}
                 >
                   <div className="flex justify-between items-start mb-1">
                     <span className="font-semibold text-white">{notif.title}</span>
@@ -386,7 +384,7 @@ export default function DashboardPage() {
                   <p className="leading-relaxed">{notif.message}</p>
                 </div>
               ))}
-              
+
               {notifications.length === 0 && (
                 <div className="p-8 text-center text-xs text-zinc-600 italic">
                   No notifications recorded.
@@ -395,8 +393,8 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <Link 
-            href="/notifications" 
+          <Link
+            href="/notifications"
             className="text-xs text-teal-400 hover:text-teal-300 font-semibold block text-center pt-4 border-t border-zinc-900"
           >
             Configure Rules & Routing

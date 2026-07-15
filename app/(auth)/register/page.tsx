@@ -15,7 +15,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -36,17 +36,35 @@ export default function RegisterPage() {
 
     setIsLoading(true);
 
-    // Simulate account registration
-    setTimeout(() => {
-      setIsLoading(false);
-      setSuccess(true);
-      
-      // Auto-login after 1.5s
-      setTimeout(() => {
+    try {
+      const { createClient } = await import("@/utils/supabase/client");
+      const supabase = createClient();
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name,
+          },
+        },
+      });
+
+      if (signUpError) {
+        setError(signUpError.message);
+      } else {
+        setSuccess(true);
+        // Create session token and route to dashboard
         localStorage.setItem("cx_session", JSON.stringify({ email, name, isLoggedIn: true }));
-        router.push("/dashboard");
-      }, 1500);
-    }, 1800);
+        setTimeout(() => {
+          router.push("/dashboard");
+        }, 2000);
+      }
+    } catch (err: any) {
+      console.error("Auth register exception:", err);
+      setError("Failed to connect to authentication server.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (success) {

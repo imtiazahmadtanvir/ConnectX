@@ -2,27 +2,27 @@
 
 import React, { useState } from "react";
 import { useMockData, NotificationItem } from "@/providers/mock-data-provider";
-import { 
-  Bell, 
-  Mail, 
-  MessageSquare, 
-  Send, 
-  Smartphone, 
-  AlertTriangle, 
-  Check, 
-  Trash2, 
+import {
+  Bell,
+  Mail,
+  MessageSquare,
+  Send,
+  Smartphone,
+  AlertTriangle,
+  Check,
+  Trash2,
   Info,
   Sliders,
   Clock
 } from "lucide-react";
 
 export default function NotificationsPage() {
-  const { 
-    notifications, 
-    channels, 
-    updateChannels, 
-    clearNotifications, 
-    markNotificationRead 
+  const {
+    notifications,
+    channels,
+    updateChannels,
+    clearNotifications,
+    markNotificationRead
   } = useMockData();
 
   const [activeTab, setActiveTab] = useState<"history" | "rules">("history");
@@ -52,9 +52,9 @@ export default function NotificationsPage() {
           <h1 className="text-3xl font-black text-white tracking-tight">Notification Center</h1>
           <p className="text-zinc-400 text-sm">Configure global alerts routing and inspect notification logs.</p>
         </div>
-        
+
         {activeTab === "history" && notifications.length > 0 && (
-          <button 
+          <button
             onClick={clearNotifications}
             className="flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-950/20 transition-colors"
           >
@@ -68,9 +68,8 @@ export default function NotificationsPage() {
       <div className="flex border-b border-zinc-900 gap-6 text-sm font-medium">
         <button
           onClick={() => setActiveTab("history")}
-          className={`flex items-center gap-2 pb-3 relative focus:outline-none ${
-            activeTab === "history" ? "text-teal-400 font-bold" : "text-zinc-400 hover:text-white"
-          }`}
+          className={`flex items-center gap-2 pb-3 relative focus:outline-none ${activeTab === "history" ? "text-teal-400 font-bold" : "text-zinc-400 hover:text-white"
+            }`}
         >
           <Clock className="h-4.5 w-4.5" />
           <span>Alert Logs</span>
@@ -85,9 +84,8 @@ export default function NotificationsPage() {
         </button>
         <button
           onClick={() => setActiveTab("rules")}
-          className={`flex items-center gap-2 pb-3 relative focus:outline-none ${
-            activeTab === "rules" ? "text-teal-400 font-bold" : "text-zinc-400 hover:text-white"
-          }`}
+          className={`flex items-center gap-2 pb-3 relative focus:outline-none ${activeTab === "rules" ? "text-teal-400 font-bold" : "text-zinc-400 hover:text-white"
+            }`}
         >
           <Sliders className="h-4.5 w-4.5" />
           <span>Routing & SMTP Channels</span>
@@ -101,17 +99,15 @@ export default function NotificationsPage() {
       {activeTab === "history" && (
         <div className="space-y-4 animate-fadeIn">
           {notifications.map((notif) => (
-            <div 
+            <div
               key={notif.id}
               onClick={() => markNotificationRead(notif.id)}
-              className={`glass-panel border-zinc-800 rounded-xl p-5 cursor-pointer hover:border-zinc-700 transition-all flex gap-4 ${
-                notif.read ? "opacity-60" : "bg-teal-500/5 border-l-4 border-teal-500"
-              }`}
+              className={`glass-panel border-zinc-800 rounded-xl p-5 cursor-pointer hover:border-zinc-700 transition-all flex gap-4 ${notif.read ? "opacity-60" : "bg-teal-500/5 border-l-4 border-teal-500"
+                }`}
             >
               {/* Icon classification */}
-              <div className={`h-10 w-10 shrink-0 rounded-lg flex items-center justify-center ${
-                notif.type === "alert" ? "bg-rose-950/40 text-rose-400" : "bg-zinc-900 text-zinc-400"
-              }`}>
+              <div className={`h-10 w-10 shrink-0 rounded-lg flex items-center justify-center ${notif.type === "alert" ? "bg-rose-950/40 text-rose-400" : "bg-zinc-900 text-zinc-400"
+                }`}>
                 {notif.type === "alert" ? <AlertTriangle className="h-5 w-5" /> : <Info className="h-5 w-5" />}
               </div>
 
@@ -154,11 +150,11 @@ export default function NotificationsPage() {
 
       {activeTab === "rules" && (
         <div className="grid md:grid-cols-12 gap-8 items-stretch animate-fadeIn">
-          
+
           {/* Channel Switches */}
           <div className="md:col-span-6 glass-panel border-zinc-800 rounded-xl p-6 space-y-6">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">Active Alerting Channels</h3>
-            
+
             <div className="space-y-4">
               {/* Channel 1: Email */}
               <div className="flex items-center justify-between p-3 border border-zinc-900 bg-zinc-900/10 rounded-lg">
@@ -173,13 +169,11 @@ export default function NotificationsPage() {
                 </div>
                 <button
                   onClick={() => handleToggleChannel("email")}
-                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${
-                    channels.email ? "bg-teal-500" : "bg-zinc-800"
-                  }`}
+                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${channels.email ? "bg-teal-500" : "bg-zinc-800"
+                    }`}
                 >
-                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${
-                    channels.email ? "translate-x-5" : ""
-                  }`} />
+                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${channels.email ? "translate-x-5" : ""
+                    }`} />
                 </button>
               </div>
 
@@ -196,13 +190,11 @@ export default function NotificationsPage() {
                 </div>
                 <button
                   onClick={() => handleToggleChannel("sms")}
-                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${
-                    channels.sms ? "bg-teal-500" : "bg-zinc-800"
-                  }`}
+                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${channels.sms ? "bg-teal-500" : "bg-zinc-800"
+                    }`}
                 >
-                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${
-                    channels.sms ? "translate-x-5" : ""
-                  }`} />
+                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${channels.sms ? "translate-x-5" : ""
+                    }`} />
                 </button>
               </div>
 
@@ -219,13 +211,11 @@ export default function NotificationsPage() {
                 </div>
                 <button
                   onClick={() => handleToggleChannel("telegram")}
-                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${
-                    channels.telegram ? "bg-teal-500" : "bg-zinc-800"
-                  }`}
+                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${channels.telegram ? "bg-teal-500" : "bg-zinc-800"
+                    }`}
                 >
-                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${
-                    channels.telegram ? "translate-x-5" : ""
-                  }`} />
+                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${channels.telegram ? "translate-x-5" : ""
+                    }`} />
                 </button>
               </div>
 
@@ -242,13 +232,11 @@ export default function NotificationsPage() {
                 </div>
                 <button
                   onClick={() => handleToggleChannel("push")}
-                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${
-                    channels.push ? "bg-teal-500" : "bg-zinc-800"
-                  }`}
+                  className={`w-11 h-6 rounded-full transition-colors relative focus:outline-none ${channels.push ? "bg-teal-500" : "bg-zinc-800"
+                    }`}
                 >
-                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${
-                    channels.push ? "translate-x-5" : ""
-                  }`} />
+                  <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-zinc-950 transition-transform ${channels.push ? "translate-x-5" : ""
+                    }`} />
                 </button>
               </div>
 
@@ -258,9 +246,9 @@ export default function NotificationsPage() {
           {/* Config fields */}
           <div className="md:col-span-6 glass-panel border-zinc-800 rounded-xl p-6">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-6">Channel Specifications</h3>
-            
+
             <form onSubmit={handleSaveRules} className="space-y-4">
-              
+
               {/* SMTP */}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">SMTP Server Host</label>

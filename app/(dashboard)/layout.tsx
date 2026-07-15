@@ -4,15 +4,15 @@ import React, { ReactNode, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useMockData } from "@/providers/mock-data-provider";
-import { 
-  Activity, 
-  LayoutDashboard, 
-  Cpu, 
-  Bell, 
-  User, 
-  Settings, 
-  LogOut, 
-  Menu, 
+import {
+  Activity,
+  LayoutDashboard,
+  Cpu,
+  Bell,
+  User,
+  Settings,
+  LogOut,
+  Menu,
   X,
   Wifi,
   AlertTriangle
@@ -22,7 +22,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { devices, notifications, markNotificationRead, clearNotifications } = useMockData();
-  
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
@@ -31,22 +31,41 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [userName, setUserName] = useState("Platform Administrator");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  // Authenticate session
+  // Authenticate session via Supabase Auth
   useEffect(() => {
-    const sessionStr = localStorage.getItem("cx_session");
-    if (!sessionStr) {
-      router.push("/login");
-    } else {
-      const session = JSON.parse(sessionStr);
-      setUserEmail(session.email || "admin@connectx.io");
-      setUserName(session.name || "Administrator");
-      setIsAuthenticated(true);
-    }
+    const checkAuth = async () => {
+      try {
+        const { createClient } = await import("@/utils/supabase/client");
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if (!user) {
+          router.push("/login");
+        } else {
+          setUserEmail(user.email || "admin@connectx.io");
+          setUserName(user.user_metadata?.name || user.email?.split("@")[0] || "User");
+          setIsAuthenticated(true);
+        }
+      } catch (err) {
+        console.error("Dashboard auth validation error:", err);
+        router.push("/login");
+      }
+    };
+    checkAuth();
   }, [router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("cx_session");
-    router.push("/login");
+  const handleLogout = async () => {
+    try {
+      const { createClient } = await import("@/utils/supabase/client");
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      localStorage.removeItem("cx_session");
+      router.push("/login");
+    } catch (err) {
+      console.error("Failed to sign out of Supabase session:", err);
+      localStorage.removeItem("cx_session");
+      router.push("/login");
+    }
   };
 
   const navItems = [
@@ -74,10 +93,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-zinc-950 flex">
       {/* Desktop Sidebar */}
-      <aside 
-        className={`hidden md:flex flex-col bg-zinc-950 border-r border-zinc-900 transition-all duration-300 ${
-          isSidebarOpen ? "w-64" : "w-16"
-        }`}
+      <aside
+        className={`hidden md:flex flex-col bg-zinc-950 border-r border-zinc-900 transition-all duration-300 ${isSidebarOpen ? "w-64" : "w-16"
+          }`}
       >
         <div className="h-16 flex items-center px-4 border-b border-zinc-900 justify-between">
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
@@ -101,11 +119,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors relative group ${
-                  isActive 
-                    ? "bg-teal-500/10 text-teal-400 border border-teal-500/20" 
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors relative group ${isActive
+                    ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
                     : "text-zinc-400 hover:bg-zinc-900 hover:text-white border border-transparent"
-                }`}
+                  }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 {isSidebarOpen && <span className="flex-1">{item.name}</span>}
@@ -114,7 +131,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     {item.badgeCount}
                   </span>
                 ) : null}
-                
+
                 {/* Tooltip if collapsed */}
                 {!isSidebarOpen && (
                   <span className="absolute left-14 bg-zinc-900 text-white border border-zinc-800 text-xs px-2 py-1 rounded shadow-md opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-50">
@@ -140,7 +157,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Main content wrapper */}
       <div className="flex-1 flex flex-col min-w-0">
-        
+
         {/* Top Navbar */}
         <header className="h-16 border-b border-zinc-900 bg-zinc-950 flex items-center justify-between px-6 z-30">
           <div className="flex items-center gap-4">
@@ -156,7 +173,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             >
               <Menu className="h-5 w-5" />
             </button>
-            
+
             {/* System Status Indicators */}
             <div className="flex items-center gap-3 text-xs">
               <span className="hidden sm:inline-flex items-center gap-1.5 text-emerald-400 bg-emerald-950/30 px-2 py-0.5 rounded-full border border-emerald-500/10">
@@ -173,7 +190,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-4 relative">
-            
+
             {/* Alert / Notification Dropdown */}
             <div className="relative">
               <button
@@ -193,7 +210,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <div className="p-3.5 border-b border-zinc-900 bg-zinc-900/30 flex justify-between items-center">
                       <span className="text-sm font-bold text-white">Notifications</span>
                       <div className="flex gap-2">
-                        <button 
+                        <button
                           onClick={clearNotifications}
                           className="text-[10px] text-zinc-500 hover:text-white hover:underline"
                         >
@@ -208,15 +225,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         </div>
                       ) : (
                         notifications.map((notif) => (
-                          <div 
-                            key={notif.id} 
+                          <div
+                            key={notif.id}
                             onClick={() => {
                               markNotificationRead(notif.id);
                               setIsNotifDropdownOpen(false);
                             }}
-                            className={`p-3 text-xs cursor-pointer hover:bg-zinc-900 transition-colors ${
-                              notif.read ? "opacity-60" : "bg-teal-500/5 border-l-2 border-teal-500"
-                            }`}
+                            className={`p-3 text-xs cursor-pointer hover:bg-zinc-900 transition-colors ${notif.read ? "opacity-60" : "bg-teal-500/5 border-l-2 border-teal-500"
+                              }`}
                           >
                             <div className="flex justify-between items-start mb-0.5">
                               <span className="font-semibold text-white">{notif.title}</span>
@@ -230,8 +246,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       )}
                     </div>
                     <div className="p-2 border-t border-zinc-900 text-center">
-                      <Link 
-                        href="/notifications" 
+                      <Link
+                        href="/notifications"
                         onClick={() => setIsNotifDropdownOpen(false)}
                         className="text-xs text-teal-400 hover:text-teal-300 font-semibold block py-1"
                       >
@@ -263,16 +279,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       <p className="text-sm font-bold text-white truncate">{userName}</p>
                       <p className="text-xs text-zinc-400 truncate">{userEmail}</p>
                     </div>
-                    <Link 
-                      href="/profile" 
+                    <Link
+                      href="/profile"
                       onClick={() => setIsUserDropdownOpen(false)}
                       className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
                     >
                       <User className="h-4 w-4 text-zinc-400" />
                       <span>My Profile</span>
                     </Link>
-                    <Link 
-                      href="/settings" 
+                    <Link
+                      href="/settings"
                       onClick={() => setIsUserDropdownOpen(false)}
                       className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
                     >
@@ -304,17 +320,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Mobile Drawer Backdrop */}
       {isMobileMenuOpen && (
-        <div 
+        <div
           onClick={() => setIsMobileMenuOpen(false)}
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
         />
       )}
 
       {/* Mobile Drawer */}
-      <aside 
-        className={`fixed top-0 bottom-0 left-0 w-64 bg-zinc-950 border-r border-zinc-900 z-50 flex flex-col p-4 transform transition-transform duration-300 md:hidden ${
-          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 w-64 bg-zinc-950 border-r border-zinc-900 z-50 flex flex-col p-4 transform transition-transform duration-300 md:hidden ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div className="flex items-center justify-between pb-4 border-b border-zinc-900 mb-6">
           <Link href="/dashboard" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
@@ -325,7 +340,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               Connect<span className="text-teal-400">X</span>
             </span>
           </Link>
-          <button 
+          <button
             onClick={() => setIsMobileMenuOpen(false)}
             className="text-zinc-400 hover:text-white"
           >
@@ -342,11 +357,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 key={item.name}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive 
-                    ? "bg-teal-500/10 text-teal-400 border border-teal-500/20" 
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive
+                    ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
                     : "text-zinc-400 hover:bg-zinc-900 hover:text-white border border-transparent"
-                }`}
+                  }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span className="flex-1">{item.name}</span>

@@ -4,42 +4,46 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMockData, Device } from "@/providers/mock-data-provider";
-import { 
-  ArrowLeft, 
-  Cpu, 
-  MapPin, 
-  Key, 
-  CheckCircle, 
-  Copy, 
-  Loader2, 
-  BookOpen, 
-  Terminal 
+import {
+  ArrowLeft,
+  Cpu,
+  MapPin,
+  Key,
+  CheckCircle,
+  Copy,
+  Loader2,
+  BookOpen,
+  Terminal
 } from "lucide-react";
 
 export default function CreateDevicePage() {
   const router = useRouter();
   const { addDevice } = useMockData();
-  
+
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
-  const [type, setType] = useState<Device["type"]>("ESP32-Telemetry");
+  const [type, setType] = useState<Device["type"]>("ESP32-Audio");
   const [location, setLocation] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [createdDevice, setCreatedDevice] = useState<Device | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const handleSubmitParams = (e: React.FormEvent) => {
+  const handleSubmitParams = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !location) return;
-    
+
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      const newDev = addDevice(name, type, location);
+    try {
+      const newDev = await addDevice(name, type, location);
       setCreatedDevice(newDev);
       setStep(2);
-    }, 1200);
+    } catch (err) {
+      console.error("Failed to create device:", err);
+      alert("Failed to create device. Please check database connection and try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCopyKey = () => {
@@ -118,7 +122,7 @@ void setup() {
     <div className="max-w-2xl mx-auto space-y-8">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <Link 
+        <Link
           href="/devices"
           className="p-2 border border-zinc-800 bg-zinc-900/60 rounded-lg text-zinc-400 hover:text-white transition-colors"
         >
@@ -137,15 +141,14 @@ void setup() {
           { num: 2, label: "API Key Credentials" },
           { num: 3, label: "Firmware Setup" },
         ].map((s) => (
-          <div 
+          <div
             key={s.num}
-            className={`border-b-2 pb-2 text-xs font-semibold ${
-              step === s.num 
-                ? "border-teal-500 text-teal-400" 
-                : step > s.num 
-                  ? "border-zinc-500 text-zinc-300" 
+            className={`border-b-2 pb-2 text-xs font-semibold ${step === s.num
+                ? "border-teal-500 text-teal-400"
+                : step > s.num
+                  ? "border-zinc-500 text-zinc-300"
                   : "border-zinc-900 text-zinc-600"
-            }`}
+              }`}
           >
             <span className="font-mono mr-1">0{s.num}.</span>
             {s.label}
@@ -157,9 +160,9 @@ void setup() {
       {step === 1 && (
         <div className="glass-panel border-zinc-800 rounded-xl p-6 shadow-xl space-y-6">
           <h3 className="text-base font-bold text-white">Device Parameters</h3>
-          
+
           <form onSubmit={handleSubmitParams} className="space-y-4">
-            
+
             {/* Name */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
@@ -188,11 +191,7 @@ void setup() {
                 onChange={(e) => setType(e.target.value as any)}
                 className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5 text-sm text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none transition-colors"
               >
-                <option value="ESP32-Telemetry">ESP32 Telemetry (DHT22, Soil, Env)</option>
-                <option value="ESP32-Camera">ESP32 Camera Streamer (OV2640 Cam)</option>
-                <option value="ESP32-Tracker">ESP32 GPS Location Asset Tracker</option>
                 <option value="ESP32-Audio">ESP32 Audio Recorder (Super Mini / INMP441)</option>
-                <option value="ESP32-Gateway">ESP32 Multi-bridge Client Gateway</option>
               </select>
             </div>
 
@@ -240,7 +239,7 @@ void setup() {
             <CheckCircle className="h-6 w-6 shrink-0" />
             <h3 className="text-base font-bold text-white">Device Registered Successfully</h3>
           </div>
-          
+
           <p className="text-xs text-zinc-400 leading-relaxed">
             Below is the secret credentials key assigned for the board. You must compile this token directly into your Arduino firmware file. Once connected, your ESP32 starts publishing payloads.
           </p>
@@ -307,7 +306,7 @@ void setup() {
                 <span>{copiedCode ? "Copied" : "Copy Source"}</span>
               </button>
             </div>
-            
+
             <pre className="rounded-lg border border-zinc-900 bg-zinc-950 p-4 overflow-x-auto text-[10px] font-mono text-zinc-400 leading-normal max-h-72">
               <code>{firmwareCodeSnippet}</code>
             </pre>
